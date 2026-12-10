@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="referrer" content="no-referrer" />
+	<title>GTA Online Career & Awards Visualizer</title>
+	<style>
+		:root {
+			--bg: #0e1116;
+			--surface: #161b22;
+			--surface-hover: #1f2630;
+			--border: #30363d;
+			--text: #e6edf3;
+			--muted: #8b949e;
+			--accent: #3fb950;
+			--accent-soft: rgba(63, 185, 80, 0.15);
+			--blue: #58a6ff;
+			--blue-soft: rgba(88, 166, 255, 0.15);
+			--gold: #e3b341;
+			--platinum: #58a6ff;
+			--silver: #a5b4fc;
+			--bronze: #d97706;
+			--tattoo: #f472b6;
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		body {
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			background: var(--bg);
+			color: var(--text);
+			line-height: 1.5;
+			padding: 24px;
+		}
+
+		.container {
+			max-width: 1200px;
+			margin: 0 auto;
+		}
+
+		header {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: space-between;
+			align-items: center;
+			gap: 16px;
+			padding-bottom: 20px;
+			border-bottom: 1px solid var(--border);
+			margin-bottom: 24px;
+		}
+
+		h1 {
+			font-size: 1.5rem;
+			letter-spacing: -0.02em;
+		}
+
+		.subtitle {
+			color: var(--muted);
+			font-size: 0.9rem;
+		}
+
+		.upload-box {
+			display: flex;
+			gap: 10px;
+			align-items: center;
+			flex-wrap: wrap;
+		}
+
+		.btn {
+			background: var(--surface);
+			color: var(--text);
+			border: 1px solid var(--border);
+			padding: 8px 14px;
+			border-radius: 6px;
+			cursor: pointer;
+			font-size: 0.875rem;
+			font-weight: 500;
+			transition: 0.15s;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+		}
+
+		.btn:hover {
+			background: var(--surface-hover);
+			border-color: var(--muted);
+		}
+
+		.btn.active {
+			background: var(--accent-soft);
+			border-color: var(--accent);
+			color: var(--accent);
+		}
+
+		.btn.primary-sync {
+			background: var(--blue-soft);
+			border-color: var(--blue);
+			color: var(--blue);
+			font-weight: 600;
+		}
+
+		.btn.primary-sync:hover {
+			background: rgba(88, 166, 255, 0.25);
+		}
+
+		input[type="file"] {
+			display: none;
+		}
+
+		.wiki-banner {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 10px;
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 10px 16px;
+			margin-bottom: 20px;
+			font-size: 0.85rem;
+			color: var(--muted);
+		}
+
+		.wiki-status-ok {
+			color: var(--accent);
+			font-weight: 600;
+		}
+
+		.wiki-status-warn {
+			color: var(--gold);
+			font-weight: 600;
+		}
+
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 16px;
+			margin-bottom: 24px;
+		}
+
+		.stat-card {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 16px;
+		}
+
+		.stat-label {
+			color: var(--muted);
+			font-size: 0.8rem;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+		}
+
+		.stat-value {
+			font-size: 1.75rem;
+			font-weight: 700;
+			margin-top: 4px;
+		}
+
+		.controls {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 12px;
+			margin-bottom: 20px;
+			align-items: center;
+		}
+
+		input[type="text"],
+		select {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			color: var(--text);
+			padding: 8px 12px;
+			border-radius: 6px;
+			font-size: 0.9rem;
+		}
+
+		input[type="text"] {
+			flex: 1;
+			min-width: 220px;
+		}
+
+		.grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+			gap: 16px;
+		}
+
+		.card {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 16px;
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+		}
+
+		.card.completed {
+			border-left: 4px solid var(--accent);
+		}
+
+		.card-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-start;
+			gap: 8px;
+		}
+
+		.card-title-group {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+		}
+
+		.award-icon {
+			width: 48px;
+			height: 48px;
+			object-fit: contain;
+			border-radius: 6px;
+			background: rgba(255, 255, 255, 0.04);
+			border: 1px solid rgba(255, 255, 255, 0.08);
+			padding: 4px;
+			flex-shrink: 0;
+		}
+
+		.card-title {
+			font-weight: 600;
+			font-size: 1.05rem;
+		}
+
+		.card-desc {
+			color: var(--muted);
+			font-size: 0.85rem;
+		}
+
+		.badge {
+			font-size: 0.72rem;
+			font-weight: 700;
+			padding: 2px 8px;
+			border-radius: 999px;
+			text-transform: uppercase;
+			white-space: nowrap;
+			background: rgba(255, 255, 255, 0.08);
+		}
+
+		.badge-Platinum {
+			background: rgba(88, 166, 255, 0.15);
+			color: var(--platinum);
+		}
+
+		.badge-Gold {
+			background: rgba(227, 179, 65, 0.15);
+			color: var(--gold);
+		}
+
+		.badge-Silver {
+			background: rgba(165, 180, 252, 0.15);
+			color: var(--silver);
+		}
+
+		.badge-Bronze {
+			background: rgba(217, 119, 6, 0.15);
+			color: var(--bronze);
+		}
+
+		.badge-tattoo {
+			background: rgba(244, 114, 182, 0.15);
+			color: var(--tattoo);
+		}
+
+		.badge-done {
+			background: var(--accent-soft);
+			color: var(--accent);
+		}
+
+		.medal-tiers {
+			display: grid;
+			grid-template-columns: repeat(4, 1fr);
+			gap: 6px;
+			margin-top: 2px;
+		}
+
+		.medal-pill {
+			background: rgba(255, 255, 255, 0.03);
+			border: 1px solid rgba(255, 255, 255, 0.08);
+			border-radius: 6px;
+			padding: 4px 6px;
+			text-align: center;
+			font-size: 0.72rem;
+		}
+
+		.medal-pill .m-label {
+			display: block;
+			font-size: 0.65rem;
+			text-transform: uppercase;
+			opacity: 0.75;
+		}
+
+		.medal-pill .m-val {
+			font-weight: 700;
+		}
+
+		.medal-pill.reached-Bronze {
+			border-color: var(--bronze);
+			color: var(--bronze);
+			background: rgba(217, 119, 6, 0.1);
+		}
+
+		.medal-pill.reached-Silver {
+			border-color: var(--silver);
+			color: var(--silver);
+			background: rgba(165, 180, 252, 0.1);
+		}
+
+		.medal-pill.reached-Gold {
+			border-color: var(--gold);
+			color: var(--gold);
+			background: rgba(227, 179, 65, 0.1);
+		}
+
+		.medal-pill.reached-Platinum {
+			border-color: var(--platinum);
+			color: var(--platinum);
+			background: rgba(88, 166, 255, 0.1);
+		}
+
+		.unlock-note {
+			font-size: 0.76rem;
+			color: var(--gold);
+			background: rgba(227, 179, 65, 0.08);
+			border: 1px solid rgba(227, 179, 65, 0.25);
+			padding: 4px 8px;
+			border-radius: 5px;
+		}
+
+		.progress-bar {
+			width: 100%;
+			height: 8px;
+			background: #21262d;
+			border-radius: 4px;
+			overflow: hidden;
+		}
+
+		.progress-fill {
+			height: 100%;
+			background: var(--accent);
+			transition: width 0.3s ease;
+		}
+
+		.meta-row {
+			display: flex;
+			justify-content: space-between;
+			font-size: 0.8rem;
+			color: var(--muted);
+			text-transform: capitalize;
+		}
+
+		.tier-list {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			font-size: 0.85rem;
+		}
+
+		.tier-row {
+			background: rgba(255, 255, 255, 0.02);
+			padding: 10px;
+			border-radius: 6px;
+			border: 1px solid rgba(255, 255, 255, 0.05);
+		}
+
+		.tier-head {
+			display: flex;
+			justify-content: space-between;
+			font-weight: 600;
+			margin-bottom: 6px;
+			gap: 8px;
+		}
+
+		.reward-tag {
+			color: var(--gold);
+			font-size: 0.75rem;
+			font-weight: 500;
+		}
+
+		.challenge-item {
+			display: flex;
+			justify-content: space-between;
+			gap: 10px;
+			color: var(--muted);
+			font-size: 0.8rem;
+			padding: 3px 0;
+		}
+
+		.challenge-item.done {
+			color: var(--accent);
+			text-decoration: line-through;
+			opacity: 0.8;
+		}
+
+		.empty-state {
+			text-align: center;
+			padding: 60px 20px;
+			border: 2px dashed var(--border);
+			border-radius: 12px;
+			color: var(--muted);
+		}
+
+		.modal-backdrop {
+			display: none;
+			position: fixed;
+			inset: 0;
+			background: rgba(0, 0, 0, 0.75);
+			z-index: 1000;
+			align-items: center;
+			justify-content: center;
+			padding: 20px;
+		}
+
+		.modal-backdrop.open {
+			display: flex;
+		}
+
+		.modal-box {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			max-width: 560px;
+			width: 100%;
+			padding: 24px;
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
+		}
+
+		.modal-box h2 {
+			font-size: 1.2rem;
+		}
+
+		.modal-box p,
+		.modal-box li {
+			font-size: 0.88rem;
+			color: var(--muted);
+		}
+
+		.modal-box ol {
+			padding-left: 20px;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+		}
+
+		.modal-actions {
+			display: flex;
+			justify-content: flex-end;
+			gap: 10px;
+			flex-wrap: wrap;
+			margin-top: 6px;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="container">
+		<header>
+			<div>
+				<h1>GTA Online Progress Visualizer</h1>
+				<p class="subtitle">Inspect Career Progress, Awards, PNG icons, and live GTA Wiki medal requirements</p>
+			</div>
+			<div class="upload-box">
+				<label class="btn" for="fileInput">+ Load JSON File(s)</label>
+				<input type="file" id="fileInput" accept=".json" multiple />
+				<button class="btn primary-sync" id="syncAccountBtn" type="button">&#8635; Sync From Account</button>
+				<button class="btn active" id="tabCareer" type="button">Career Progress</button>
+				<button class="btn" id="tabAwards" type="button">Awards &amp; Tattoos</button>
+			</div>
+		</header>
+
+		<div class="wiki-banner">
+			<div>
+				<span>GTA Wiki Tier Data: </span>
+				<span id="wikiStatus">Initializing...</span>
+			</div>
+			<button class="btn" id="refreshWikiBtn" type="button" style="padding: 4px 10px; font-size: 0.78rem;">Refresh
+				Wiki
+				Tiers</button>
+		</div>
+
+		<div class="stats-grid" id="statsGrid"></div>
+
+		<div class="controls">
+			<input type="text" id="searchInput" placeholder="Search categories, challenges, or awards..." />
+			<select id="categoryFilter">
+				<option value="all">All Categories</option>
+			</select>
+			<select id="statusFilter">
+				<option value="all">All Statuses</option>
+				<option value="incomplete">In Progress / Incomplete</option>
+				<option value="completed">Completed</option>
+				<option value="close">Almost Done (&ge; 75%)</option>
+				<option value="half">Halfway (&ge; 50%)</option>
+				<option value="todo">Not started (0%)</option>
+			</select>
+		</div>
+
+		<div id="content">
+			<div class="empty-state">
+				<h2>No JSON files loaded yet</h2>
+				<p style="margin-top:8px;">Click <strong>+ Load JSON File(s)</strong> above or click <strong>&#8635;
+						Sync From
+						Account</strong> to run your scrapers automatically.</p>
+			</div>
+		</div>
+	</div>
+
+	<div class="modal-backdrop" id="syncModal">
+		<div class="modal-box">
+			<h2>Sync Progress From Rockstar Account</h2>
+			<p>
+				Install <strong>gta-visualizer-bridge.user.js</strong> in Tampermonkey (with the same
+				<code>@namespace</code> as
+				your two scraper scripts) so this page can receive scraped data automatically.
+			</p>
+			<ol>
+				<li>Make sure you are signed into <strong>rockstargames.com</strong> in this browser.</li>
+				<li>Install <strong>gta-visualizer-bridge.user.js</strong> and add the 2-line <code>GM_setValue</code>
+					hook to
+					your Career &amp; Awards scripts.</li>
+				<li>Click a scrape button below to open your Rockstar page and stream the results back here.</li>
+			</ol>
+			<div class="modal-actions">
+				<button class="btn" id="closeSyncModalBtn" type="button">Cancel</button>
+				<button class="btn primary-sync" id="runScrapeCareerBtn" type="button">Scrape Career Progress</button>
+				<button class="btn primary-sync" id="runScrapeAwardsBtn" type="button">Scrape Awards</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		let careerData = null;
+		let awardsData = null;
+		let currentTab = 'career';
+		let wikiAwardsMap = {};
+		let bridgeConnected = false;
+
+		const fileInput = document.getElementById('fileInput');
+		const syncAccountBtn = document.getElementById('syncAccountBtn');
+		const tabCareer = document.getElementById('tabCareer');
+		const tabAwards = document.getElementById('tabAwards');
+		const searchInput = document.getElementById('searchInput');
+		const categoryFilter = document.getElementById('categoryFilter');
+		const statusFilter = document.getElementById('statusFilter');
+		const statsGrid = document.getElementById('statsGrid');
+		const content = document.getElementById('content');
+		const wikiStatus = document.getElementById('wikiStatus');
+		const refreshWikiBtn = document.getElementById('refreshWikiBtn');
+
+		const syncModal = document.getElementById('syncModal');
+		const closeSyncModalBtn = document.getElementById('closeSyncModalBtn');
+		const runScrapeCareerBtn = document.getElementById('runScrapeCareerBtn');
+		const runScrapeAwardsBtn = document.getElementById('runScrapeAwardsBtn');
+
+		function ingestJsonPayload(json) {
+
+			if (!json || typeof json !== 'object') return false;
+			if (json.careerProgress) {
+				careerData = json.careerProgress;
+				currentTab = 'career';
+				updateTabs();
+				populateCategories();
+				render();
+				return true;
+			}
+			if (json.awards) {
+				awardsData = json.awards;
+				if (!careerData) currentTab = 'awards';
+				updateTabs();
+				populateCategories()
+				fixAwardData();
+				render();
+				return true;
+			}
+			return false;
+		}
+
+		// Rockstar lowered the actual thresholds so the targets data from SocialClub is not accurate. 
+		// Replacing certain fields with data provided by the wiki  
+		function fixAwardData() {
+			for (const key of Object.keys(awardsData)) {
+				awardsData[key] = awardsData[key].map((a) => {
+					const wikiInfo = wikiAwardsMap[normalizeName(a.name)]
+					let ret = {
+						...a,
+						value: Number(a.value),
+						target: wikiInfo ? sanitizeNum(wikiInfo.platinum) : Number(a.target),
+						complete: wikiInfo ? Number(a.value) >= sanitizeNum(wikiInfo.platinum) : a.complete
+					}
+					return ret
+				})
+			}
+		}
+
+		// Pure postMessage bridge (works cleanly across Tampermonkey MV3 sandbox isolation)
+		window.addEventListener('message', (event) => {
+			if (!event.data || typeof event.data !== 'object') return;
+
+			if (event.data.type === 'GTA_BRIDGE_READY') {
+				bridgeConnected = true;
+				syncAccountBtn.textContent = '↻ Sync From Account (Connected)';
+			}
+
+			if (event.data.type === 'GTA_SCRAPE_DATA' && event.data.payload) {
+				ingestJsonPayload(event.data.payload);
+				syncModal.classList.remove('open');
+			}
+		});
+
+		// Ping bridge on load in case bridge script injected before this listener attached
+		setTimeout(() => {
+			window.postMessage({ type: 'GTA_PING_BRIDGE' }, '*');
+		}, 250);
+
+		syncAccountBtn.addEventListener('click', () => {
+			if (bridgeConnected) {
+				window.postMessage({ type: 'GTA_TRIGGER_SCRAPE', target: currentTab }, '*');
+			} else {
+				syncModal.classList.add('open');
+			}
+		});
+
+		closeSyncModalBtn.addEventListener('click', () => syncModal.classList.remove('open'));
+
+		runScrapeCareerBtn.addEventListener('click', () => {
+			window.postMessage({ type: 'GTA_TRIGGER_SCRAPE', target: 'career' }, '*');
+			if (!bridgeConnected) {
+				const host = ['www', 'rockstargames', 'com'].join('.');
+				window.open('https://' + host + '/gta-online/career-progress?autoscrape=1', '_blank');
+			}
+			syncModal.classList.remove('open');
+		});
+
+		runScrapeAwardsBtn.addEventListener('click', () => {
+			window.postMessage({ type: 'GTA_TRIGGER_SCRAPE', target: 'awards' }, '*');
+			if (!bridgeConnected) {
+				const host = ['socialclub', 'rockstargames', 'com'].join('.');
+				window.open('https://' + host + '/games/gtav/pc/career/awards?autoscrape=1', '_blank');
+			}
+			syncModal.classList.remove('open');
+		});
+
+		function normalizeName(str) {
+			return (str || '')
+				.toLowerCase()
+				.replace(/\*+$/g, '')
+				.replace(/\(removed\)/g, '')
+				.replace(/&amp;/g, 'and')
+				.replace(/&/g, 'and')
+				.replace(/[’']/g, '')
+				.replace(/[^a-z0-9]/g, '');
+		}
+
+		function parseThresholdNum(valStr) {
+			if (!valStr) return null;
+			const cleaned = valStr.replace(/[^0-9.]/g, '');
+			return cleaned ? Number(cleaned) : null;
+		}
+
+		function getWikiApiUrl(pageName) {
+			const host = ['gta', 'fandom', 'com'].join('.');
+			return 'https://' + host + '/api.php?action=parse&page=' + encodeURIComponent(pageName) + '&prop=text&format=json&origin=*';
+		}
+
+		async function fetchWikiAwardTiers(forceRefresh = false) {
+			const cacheKey = 'gta_wiki_awards_tiers_v3';
+			if (!forceRefresh) {
+				try {
+					const cached = JSON.parse(localStorage.getItem(cacheKey));
+					if (cached && cached.data && Object.keys(cached.data).length > 50) {
+						wikiAwardsMap = cached.data;
+						wikiStatus.className = 'wiki-status-ok';
+						wikiStatus.textContent = 'Loaded ' + Object.keys(wikiAwardsMap).length + ' awards & PNG icons (cached from GTA Wiki)';
+						render();
+						return;
+					}
+				} catch (e) { }
+			}
+
+			wikiStatus.className = '';
+			wikiStatus.textContent = 'Fetching tier thresholds & PNG icons from GTA Wiki...';
+
+			try {
+				const res = await fetch(getWikiApiUrl('Awards'));
+				if (!res.ok) throw new Error('HTTP ' + res.status);
+				const data = await res.json();
+				const html = data && data.parse && data.parse.text && data.parse.text['*'];
+				if (!html) throw new Error('Empty HTML from Wiki API');
+
+				const doc = new DOMParser().parseFromString(html, 'text/html');
+				const map = {};
+
+				doc.querySelectorAll('table tr').forEach((row) => {
+					const tdCells = Array.from(row.querySelectorAll('td'));
+					const cells = tdCells.map((td) => td.textContent.trim().replace(/\s+/g, ' '));
+					if (cells.length >= 7) {
+						const imgEl = tdCells.at(0) ? tdCells.at(0).querySelector('img') : null;
+						let iconUrl = '';
+						if (imgEl) {
+							iconUrl = imgEl.getAttribute('data-src') || imgEl.getAttribute('src') || '';
+							iconUrl = iconUrl.replace(/\/revision\/latest.*$/i, '');
+							if (iconUrl.startsWith('data:image')) iconUrl = '';
+						}
+
+						const rawName = cells.at(1).replace(/\s*\(removed\)/i, '').replace(/\*+$/, '').trim();
+						const bronze = cells.at(2);
+						const silver = cells.at(3);
+						const gold = cells.at(4);
+						const platinum = cells.at(5);
+						const alsoUnlocks = cells.at(7) || '';
+
+						if (rawName && (platinum !== '' || bronze !== '')) {
+							map[normalizeName(rawName)] = {
+								iconUrl,
+								bronze: bronze || '—',
+								silver: silver || '—',
+								gold: gold || '—',
+								platinum: platinum || '—',
+								alsoUnlocks
+							};
+						}
+					}
+				});
+
+				wikiAwardsMap = map;
+				try { localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), data: map })); } catch (e) { }
+				wikiStatus.className = 'wiki-status-ok';
+				wikiStatus.textContent = 'Synced ' + Object.keys(wikiAwardsMap).length + ' awards & PNG icons from GTA Wiki';
+				render();
+			} catch (err) {
+				wikiStatus.className = 'wiki-status-warn';
+				wikiStatus.textContent = 'Could not reach GTA Wiki (' + err.message + '). Showing JSON targets only.';
+			}
+		}
+
+		refreshWikiBtn.addEventListener('click', () => fetchWikiAwardTiers(true));
+
+		fileInput.addEventListener('change', async (e) => {
+			for (const file of e.target.files) {
+				try {
+					const text = await file.text();
+					const json = JSON.parse(text);
+					if (!ingestJsonPayload(json)) {
+						alert('Unrecognized JSON format in ' + file.name);
+					}
+				} catch (err) {
+					alert('Failed to parse ' + file.name + ': ' + err.message);
+				}
+			}
+		});
+
+		tabCareer.addEventListener('click', () => switchTab('career'));
+		tabAwards.addEventListener('click', () => switchTab('awards'));
+		searchInput.addEventListener('input', render);
+		categoryFilter.addEventListener('change', render);
+		statusFilter.addEventListener('change', render);
+
+		function switchTab(tab) {
+			currentTab = tab;
+			updateTabs();
+			populateCategories();
+			render();
+		}
+
+		function updateTabs() {
+			tabCareer.classList.toggle('active', currentTab === 'career');
+			tabAwards.classList.toggle('active', currentTab === 'awards');
+		}
+
+		function populateCategories() {
+			categoryFilter.innerHTML = '<option value="all">All Categories</option>';
+			if (currentTab === 'career' && careerData) {
+				careerData.categories.forEach((c) => {
+					const opt = document.createElement('option');
+					opt.value = c.name;
+					opt.textContent = c.name;
+					categoryFilter.appendChild(opt);
+				});
+			} else if (currentTab === 'awards' && awardsData) {
+				Object.keys(awardsData).forEach((key) => {
+					const opt = document.createElement('option');
+					opt.value = key;
+					opt.textContent = key.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+					categoryFilter.appendChild(opt);
+				});
+			}
+		}
+
+		// handles the case where numerical values represent money
+		function sanitizeNum(n) {
+			return Number(n.replaceAll('$', '').replaceAll(',', ''))
+		}
+
+		function formatNum(n) {
+			return Number(n).toLocaleString();
+		}
+
+		function createStatCard(label, value) {
+			const div = document.createElement('div');
+			div.className = 'stat-card';
+			const lbl = document.createElement('div');
+			lbl.className = 'stat-label';
+			lbl.textContent = label;
+			const val = document.createElement('div');
+			val.className = 'stat-value';
+			val.textContent = value;
+			div.appendChild(lbl);
+			div.appendChild(val);
+			return div;
+		}
+
+		function createEmptyState(titleText, bodyText) {
+			const box = document.createElement('div');
+			box.className = 'empty-state';
+			const h = document.createElement('h3');
+			h.textContent = titleText;
+			const p = document.createElement('p');
+			p.style.marginTop = '8px';
+			p.textContent = bodyText;
+			box.appendChild(h);
+			box.appendChild(p);
+			return box;
+		}
+
+		function buildMedalTiersElement(wikiInfo, currentVal, isDone) {
+			if (!wikiInfo) return null;
+			const wrap = document.createElement('div');
+			wrap.className = 'medal-tiers';
+
+			[
+				{ label: 'Bronze', raw: wikiInfo.bronze },
+				{ label: 'Silver', raw: wikiInfo.silver },
+				{ label: 'Gold', raw: wikiInfo.gold },
+				{ label: 'Platinum', raw: wikiInfo.platinum }
+			].forEach((t) => {
+				const pill = document.createElement('div');
+				pill.className = 'medal-pill';
+				const reqNum = parseThresholdNum(t.raw);
+				if ((isDone && t.raw !== '—' && t.raw !== '-') || (reqNum !== null && currentVal >= reqNum)) {
+					pill.classList.add('reached-' + t.label);
+				}
+
+				const lbl = document.createElement('span');
+				lbl.className = 'm-label';
+				lbl.textContent = t.label;
+
+				const val = document.createElement('span');
+				val.className = 'm-val';
+				val.textContent = t.raw;
+
+				pill.appendChild(lbl);
+				pill.appendChild(val);
+				wrap.appendChild(pill);
+			});
+
+			return wrap;
+		}
+
+		function render() {
+			const search = searchInput.value.toLowerCase();
+			const catFilter = categoryFilter.value;
+			const statusVal = statusFilter.value;
+
+			statsGrid.innerHTML = '';
+			content.innerHTML = '';
+
+			if (currentTab === 'career') {
+				if (!careerData) {
+					content.appendChild(createEmptyState('Career Progress JSON not loaded', 'Upload your career progress file or click Sync From Account above.'));
+					return;
+				}
+
+				const totalTiers = careerData.categories.length * 4;
+				let completedTiers = 0;
+				careerData.categories.forEach((c) => {
+					['tier1', 'tier2', 'tier3', 'tier4'].forEach((t) => {
+						if (c.tiers[t] && c.tiers[t].progressPercent === 100) completedTiers++;
+					});
+				});
+
+				statsGrid.appendChild(createStatCard('Overall Career', careerData.overallPercent + '%'));
+				statsGrid.appendChild(createStatCard('Categories Completed', careerData.completedCount + ' / ' + careerData.totalCategories));
+				statsGrid.appendChild(createStatCard('Tiers Completed', completedTiers + ' / ' + totalTiers));
+
+				const filtered = careerData.categories.filter((cat) => {
+					if (catFilter !== 'all' && cat.name !== catFilter) return false;
+					const avgPct = ['tier1', 'tier2', 'tier3', 'tier4'].reduce((acc, t) => acc + (cat.tiers[t] ? cat.tiers[t].progressPercent : 0), 0) / 4;
+					if (statusVal === 'completed' && !cat.completed) return false;
+					if (statusVal === 'incomplete' && cat.completed) return false;
+					if (statusVal === 'close' && (cat.completed || avgPct < 75)) return false;
+					if (statusVal === 'half' && (cat.completed || avgPct < 50)) return false;
+					if (statusVal === 'todo' && (cat.completed || avgPct != 0)) return false;
+
+					if (search) {
+						const matchName = cat.name.toLowerCase().includes(search);
+						const matchChallenge = Object.values(cat.tiers).some((t) =>
+							t.challenges.some((ch) => ch.title.toLowerCase().includes(search))
+						);
+						return matchName || matchChallenge;
+					}
+					return true;
+				});
+
+				const grid = document.createElement('div');
+				grid.className = 'grid';
+
+				filtered.forEach((cat) => {
+					const card = document.createElement('div');
+					card.className = 'card' + (cat.completed ? ' completed' : '');
+
+					const header = document.createElement('div');
+					header.className = 'card-header';
+
+					const title = document.createElement('div');
+					title.className = 'card-title';
+					title.textContent = cat.name;
+
+					const badge = document.createElement('span');
+					badge.className = 'badge' + (cat.completed ? ' badge-done' : '');
+					badge.textContent = cat.completed ? 'Completed' : (cat.awardsSummary || 'In Progress');
+
+					header.appendChild(title);
+					header.appendChild(badge);
+					card.appendChild(header);
+
+					const tierList = document.createElement('div');
+					tierList.className = 'tier-list';
+
+					['tier1', 'tier2', 'tier3', 'tier4'].forEach((tKey, idx) => {
+						const tier = cat.tiers[tKey];
+						if (!tier) return;
+
+						const tierRow = document.createElement('div');
+						tierRow.className = 'tier-row';
+
+						const tierHead = document.createElement('div');
+						tierHead.className = 'tier-head';
+
+						const tierLabel = document.createElement('span');
+						tierLabel.textContent = 'Tier ' + (idx + 1) + ' (' + Math.round(tier.progressPercent) + '%)';
+
+						const rewardTag = document.createElement('span');
+						rewardTag.className = 'reward-tag';
+						rewardTag.textContent = tier.rewards.map((r) => r.name).join(', ');
+
+						tierHead.appendChild(tierLabel);
+						tierHead.appendChild(rewardTag);
+						tierRow.appendChild(tierHead);
+
+						tier.challenges.forEach((ch) => {
+							const chItem = document.createElement('div');
+							chItem.className = 'challenge-item' + (ch.completed ? ' done' : '');
+
+							const chTitle = document.createElement('span');
+							chTitle.textContent = ch.title;
+
+							const chCount = document.createElement('span');
+							chCount.textContent = formatNum(ch.current) + '/' + formatNum(ch.target);
+
+							chItem.appendChild(chTitle);
+							chItem.appendChild(chCount);
+							tierRow.appendChild(chItem);
+						});
+
+						tierList.appendChild(tierRow);
+					});
+
+					card.appendChild(tierList);
+					grid.appendChild(card);
+				});
+
+				content.appendChild(grid);
+			} else {
+				if (!awardsData) {
+					content.appendChild(createEmptyState('Awards JSON not loaded', 'Upload your awards export file or click Sync From Account above.'));
+					return;
+				}
+
+
+				const allAwards = new Array();
+				Object.entries(awardsData).forEach(([catKey, list]) => {
+					list.forEach((item) => allAwards.push(Object.assign({}, item, { category: catKey })));
+				});
+
+
+
+
+				const completedCount = allAwards.filter((a) => a.complete).length;
+				const pct = Math.round((completedCount / allAwards.length) * 100);
+
+				statsGrid.appendChild(createStatCard('Awards Completion', pct + '%'));
+				statsGrid.appendChild(createStatCard('Unlocked', completedCount + ' / ' + allAwards.length));
+				statsGrid.appendChild(createStatCard('Remaining', (allAwards.length - completedCount).toString()));
+
+				const filtered = allAwards.filter((a) => {
+
+					if (catFilter !== 'all' && a.category !== catFilter) return false;
+					var isDone = a.complete;
+					const currentNum = a.value;
+					const wikiInfo = wikiAwardsMap[normalizeName(a.name)];
+					const platNum = wikiInfo ? parseThresholdNum(wikiInfo.platinum) : null;
+					const finalTarget = platNum || a.target;
+					const progress = Math.min(100, (currentNum / finalTarget) * 100);
+					isDone |= (progress == 100)
+
+					if (statusVal === 'completed' && !isDone) return false;
+					if (statusVal === 'incomplete' && isDone) return false;
+					if (statusVal === 'close' && (isDone || progress < 75)) return false;
+					if (statusVal === 'half' && (isDone || progress < 50)) return false;
+					if (statusVal === 'todo' && (isDone || progress != 0)) return false;
+
+					if (search && !a.name.toLowerCase().includes(search) && !a.description.toLowerCase().includes(search)) return false;
+					return true;
+				});
+
+
+				const grid = document.createElement('div');
+				grid.className = 'grid';
+
+				filtered.forEach((a) => {
+					const isDone = a.complete;
+					const currentNum = a.value;
+					const wikiInfo = wikiAwardsMap[normalizeName(a.name)];
+					const platNum = wikiInfo ? parseThresholdNum(wikiInfo.platinum) : null;
+					const finalTarget = platNum || a.target;
+					const progress = isDone ? 100 : Math.min(100, Math.round((currentNum / finalTarget) * 100));
+
+					const card = document.createElement('div');
+					card.className = 'card' + (isDone ? ' completed' : '');
+
+					const header = document.createElement('div');
+					header.className = 'card-header';
+
+					const titleGroup = document.createElement('div');
+					titleGroup.className = 'card-title-group';
+
+					if (wikiInfo && wikiInfo.iconUrl) {
+						const img = document.createElement('img');
+						img.className = 'award-icon';
+						img.src = wikiInfo.iconUrl;
+						img.alt = a.name;
+						img.loading = 'lazy';
+						img.onerror = () => { img.style.display = 'none'; };
+						titleGroup.appendChild(img);
+					}
+
+					const title = document.createElement('div');
+					title.className = 'card-title';
+					title.textContent = a.name;
+					titleGroup.appendChild(title);
+
+					const badge = document.createElement('span');
+					badge.className = 'badge badge-' + a.award;
+					badge.textContent = a.award;
+
+					header.appendChild(titleGroup);
+					header.appendChild(badge);
+					card.appendChild(header);
+
+					const desc = document.createElement('p');
+					desc.className = 'card-desc';
+					desc.textContent = a.description;
+					card.appendChild(desc);
+
+					const tierGrid = buildMedalTiersElement(wikiInfo, currentNum, isDone);
+					if (tierGrid) card.appendChild(tierGrid);
+
+					if (wikiInfo && wikiInfo.alsoUnlocks) {
+						const unlockDiv = document.createElement('div');
+						unlockDiv.className = 'unlock-note';
+						unlockDiv.textContent = 'Unlocks: ' + wikiInfo.alsoUnlocks;
+						card.appendChild(unlockDiv);
+					}
+
+					const bar = document.createElement('div');
+					bar.className = 'progress-bar';
+					const fill = document.createElement('div');
+					fill.className = 'progress-fill';
+					fill.style.width = progress + '%';
+					bar.appendChild(fill);
+					card.appendChild(bar);
+
+					const meta = document.createElement('div');
+					meta.className = 'meta-row';
+					const catSpan = document.createElement('span');
+					catSpan.textContent = a.category.replace(/_/g, ' ');
+					const progSpan = document.createElement('span');
+					const nextStepText = a.target !== finalTarget ? ' (Next tier: ' + formatNum(a.target) + ')' : '';
+					progSpan.textContent = formatNum(currentNum) + ' / ' + formatNum(finalTarget) + nextStepText + ' (' + progress + '%)';
+
+					meta.appendChild(catSpan);
+					meta.appendChild(progSpan);
+					card.appendChild(meta);
+
+					grid.appendChild(card);
+				});
+
+				content.appendChild(grid);
+			}
+		}
+
+		fetchWikiAwardTiers(false);
+	</script>
+</body>
+
+</html>
